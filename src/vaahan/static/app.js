@@ -22,7 +22,7 @@ async function checkReady() {
     if (response.ok) {
       ready.textContent = "READY";
       ready.classList.add("ok");
-      statusText.textContent = "The pinned BoliDesk model is ready.";
+      if (!statusText.dataset.interacted) statusText.textContent = "The pinned BoliDesk model is ready.";
     } else {
       statusText.textContent = "The model is warming up. This can take a minute after sleep.";
     }
@@ -33,15 +33,29 @@ async function checkReady() {
 
 function render(payload) {
   result.classList.remove("empty");
-  result.innerHTML = fields.map((field) => {
-    const value = payload.result[field] ?? "null";
-    return `<div class="field"><span>${field.replaceAll("_", " ")}</span><strong>${value}</strong></div>`;
-  }).join("");
+  result.replaceChildren(...fields.map((field) => {
+    const line = document.createElement("div");
+    line.className = "field";
+    const label = document.createElement("span");
+    label.textContent = field.replaceAll("_", " ");
+    const value = document.createElement("strong");
+    value.textContent = payload.result[field] ?? "Not supplied";
+    line.append(label, value);
+    return line;
+  }));
   const info = payload.metadata;
   metadata.textContent = `${info.release} · ${info.quantization} · ${info.latency_ms} ms · ${info.request_id}`;
 }
 
 analyze.addEventListener("click", async () => {
+  statusText.dataset.interacted = "true";
+  if (!message.value.trim()) {
+    message.focus();
+    statusText.textContent = "Enter a support message first.";
+    return;
+  }
+  result.replaceChildren();
+  metadata.textContent = "";
   analyze.disabled = true;
   statusText.textContent = "Analyzing and validating the structured output…";
   try {
