@@ -56,8 +56,8 @@ def create_app(
             await runtime_backend.stop()
 
     app = FastAPI(
-        title="VAHAAN",
-        summary="Portable serving and release engineering for SETU",
+        title="BoliDesk",
+        summary="Hinglish support analysis with the SETU adapter",
         version=__version__,
         lifespan=lifespan,
         docs_url="/docs",

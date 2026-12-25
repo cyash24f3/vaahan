@@ -1,5 +1,5 @@
 ---
-title: SETU x VAHAAN
+title: BoliDesk
 emoji: 🛺
 colorFrom: green
 colorTo: orange
@@ -9,7 +9,11 @@ suggested_hardware: cpu-basic
 license: mit
 ---
 
-# VAHAAN
+# BoliDesk · Inference service
+
+**[Open BoliDesk on Render](https://bolidesk.onrender.com)** · [Training and evaluation](https://github.com/cyash24f3/setu) · [Release manifest](release/manifest.yaml)
+
+The hosted app runs an in-browser classifier for new messages and compares 50 recorded Qwen cases. This companion repository serves the full ten-field Qwen model on hardware with sufficient RAM. The VAHAAN package name and SETU release identifiers remain stable.
 
 VAHAAN is the portable serving and release-engineering layer for
 [SETU](https://github.com/cyash24f3/setu), a Qwen3.5-2B model fine-tuned to
@@ -143,8 +147,8 @@ service.
 
 - Synthetic training data does not prove real-traffic generalization.
 - Language-mix classification is SETU's weakest field.
-- The free public showcase does not execute model inference; it replays three
-  recorded release canaries and links to the reproducible container service.
+- The original Hugging Face showcase replays three recorded release canaries.
+  Render runs the lightweight classifier and shows all 50 recorded comparisons.
 - A live CPU host needs roughly 2 GB for the Q8 base plus runtime overhead and
   is outside the currently available no-cost compute tiers.
 - Live accuracy cannot be monitored without reviewed labels; distribution

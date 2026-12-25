@@ -22,7 +22,7 @@ async function checkReady() {
     if (response.ok) {
       ready.textContent = "READY";
       ready.classList.add("ok");
-      statusText.textContent = "The pinned SETU release is ready.";
+      statusText.textContent = "The pinned BoliDesk model is ready.";
     } else {
       statusText.textContent = "The model is warming up. This can take a minute after sleep.";
     }
