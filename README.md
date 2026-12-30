@@ -35,7 +35,7 @@ Without grammar constraints, Qwen3.5-2B rejects **109 of 800** evaluation messag
 | Unfamiliar phrasing (`n=50`) | 56.0% (22 × 502) | **100.0% (0 × 502)** | 48.0% | **80.0%** | **11 / 12 (91.7%)** |
 | Messy Hinglish (`n=150`) | 56.0% (66 × 502) | **100.0% (0 × 502)** | 46.0% | **82.0%** | **22 / 25 (88.0%)** |
 
-Disable constrained decoding for ablation via `VAHAAN_CONSTRAINED_DECODING=false`.
+Unconstrained figures for the 600-message test split come from the MLX rerun of the same adapter. The other two splits use the same Q8_0 GGUF without the grammar. Disable constrained decoding for ablation via `VAHAAN_CONSTRAINED_DECODING=false`.
 
 ## Serving throughput & latency under concurrency
 
