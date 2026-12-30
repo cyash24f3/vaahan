@@ -172,6 +172,7 @@ class ResponseMetadata(BaseModel):
     schema_version: str
     prompt_version: str
     latency_ms: float
+    constrained_decoding: bool = True
 
 
 class AnalyzeResponse(BaseModel):

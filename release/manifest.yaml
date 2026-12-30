@@ -13,11 +13,12 @@ adapter:
   sha256: 2fc3026f62bb8f1b4ecfb40190d6270870a54bec426833b10ba7fb3e75e20a33
 runtime:
   llama_cpp_revision: 720d7fa4097f76e5d0eade5a92c1df87c1faf9d9
-  context_size: 512
+  context_size: 2048
   max_output_tokens: 180
-  threads: 2
-  parallel: 1
+  threads: 4
+  parallel: 4
   request_timeout_seconds: 90
+  constrained_decoding: true
 evaluation_report: SETU/reports/qwen35_2b_q8_equivalence_50.json
 predecessor: null
 

@@ -40,6 +40,9 @@ ENV HOME=/home/user \
     HF_HOME=/home/user/.cache/huggingface \
     VAHAAN_MANIFEST=/app/release/manifest.yaml \
     VAHAAN_MODEL_CACHE=/home/user/.cache/vaahan/models \
+    VAHAAN_THREADS=2 \
+    VAHAAN_PARALLEL=2 \
+    VAHAAN_CONTEXT_SIZE=1024 \
     PYTHONUNBUFFERED=1 \
     PATH=/home/user/.local/bin:$PATH
 

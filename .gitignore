@@ -9,3 +9,4 @@ __pycache__/
 *.egg-info/
 artifacts/models/
 reports/*.json
+!reports/serving_benchmark.json

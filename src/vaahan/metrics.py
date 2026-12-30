@@ -17,9 +17,24 @@ class RuntimeMetrics:
             "End-to-end request duration",
             registry=self.registry,
         )
+        self.queue_wait = Histogram(
+            "vaahan_queue_wait_seconds",
+            "Time spent waiting for an available serving slot",
+            registry=self.registry,
+        )
         self.inflight = Gauge(
             "vaahan_inflight_requests",
             "Requests currently executing",
+            registry=self.registry,
+        )
+        self.parallel_slots = Gauge(
+            "vaahan_parallel_slots",
+            "Configured concurrent serving slots",
+            registry=self.registry,
+        )
+        self.constrained_decoding = Gauge(
+            "vaahan_constrained_decoding",
+            "Whether GBNF constrained decoding is active",
             registry=self.registry,
         )
         self.model_ready = Gauge(

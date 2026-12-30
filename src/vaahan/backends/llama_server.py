@@ -9,15 +9,25 @@ import httpx
 from huggingface_hub import hf_hub_download
 
 from vaahan.config import Settings
-from vaahan.manifest import ReleaseManifest, verify_file
+from vaahan.grammar import build_setu_grammar
+from vaahan.manifest import ReleaseManifest, RuntimeConfig, verify_file
 
 logger = logging.getLogger("vaahan.backend")
 
 
 class LlamaServerBackend:
-    def __init__(self, settings: Settings, manifest: ReleaseManifest) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        manifest: ReleaseManifest,
+        runtime: RuntimeConfig | None = None,
+    ) -> None:
         self.settings = settings
         self.manifest = manifest
+        self.runtime = runtime or settings.resolve_runtime(manifest)
+        self._grammar = (
+            build_setu_grammar(strict_routes=True) if self.runtime.constrained_decoding else None
+        )
         self._process: asyncio.subprocess.Process | None = None
         self._client: httpx.AsyncClient | None = None
         self._ready = False
@@ -54,11 +64,9 @@ class LlamaServerBackend:
             if message:
                 logger.info("llama_server event=%s", message[:500])
 
-    async def start(self) -> None:
-        model_path = await asyncio.to_thread(self._resolve_model)
-        adapter_path = await asyncio.to_thread(self._resolve_adapter)
-        runtime = self.manifest.runtime
-        command = [
+    def build_command(self, model_path: Path, adapter_path: Path) -> list[str]:
+        runtime = self.runtime
+        return [
             self.settings.llama_binary,
             "--model",
             str(model_path),
@@ -76,6 +84,7 @@ class LlamaServerBackend:
             str(runtime.threads),
             "--parallel",
             str(runtime.parallel),
+            "--cont-batching",
             "--api-key",
             self._internal_key,
             "--no-webui",
@@ -87,6 +96,25 @@ class LlamaServerBackend:
             "--log-verbosity",
             "1",
         ]
+
+    def build_completion_payload(self, prompt: str, max_tokens: int) -> dict[str, object]:
+        payload: dict[str, object] = {
+            "prompt": prompt,
+            "temperature": 0,
+            "n_predict": max_tokens,
+            "seed": 42,
+            "cache_prompt": True,
+            "stream": False,
+        }
+        if self._grammar is not None:
+            payload["grammar"] = self._grammar
+        return payload
+
+    async def start(self) -> None:
+        model_path = await asyncio.to_thread(self._resolve_model)
+        adapter_path = await asyncio.to_thread(self._resolve_adapter)
+        runtime = self.runtime
+        command = self.build_command(model_path, adapter_path)
         self._process = await asyncio.create_subprocess_exec(
             *command,
             stdout=asyncio.subprocess.DEVNULL,
@@ -97,6 +125,10 @@ class LlamaServerBackend:
             base_url=f"http://{self.settings.backend_host}:{self.settings.backend_port}",
             headers={"Authorization": f"Bearer {self._internal_key}"},
             timeout=runtime.request_timeout_seconds,
+            limits=httpx.Limits(
+                max_connections=max(16, runtime.parallel * 4),
+                max_keepalive_connections=max(8, runtime.parallel * 2),
+            ),
         )
         deadline = asyncio.get_running_loop().time() + self.settings.startup_timeout_seconds
         while asyncio.get_running_loop().time() < deadline:
@@ -131,14 +163,7 @@ class LlamaServerBackend:
             raise RuntimeError("model backend is not ready")
         response = await self._client.post(
             "/completion",
-            json={
-                "prompt": prompt,
-                "temperature": 0,
-                "n_predict": max_tokens,
-                "seed": 42,
-                "cache_prompt": True,
-                "stream": False,
-            },
+            json=self.build_completion_payload(prompt, max_tokens),
         )
         response.raise_for_status()
         payload = response.json()

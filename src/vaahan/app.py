@@ -35,14 +35,16 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     manifest = manifest or load_manifest(settings.manifest_path)
+    runtime = settings.resolve_runtime(manifest)
     metrics = RuntimeMetrics()
     limiter = SlidingWindowLimiter(settings.rate_limit_per_minute)
-    runtime_backend = backend or LlamaServerBackend(settings, manifest)
+    runtime_backend = backend or LlamaServerBackend(settings, manifest, runtime=runtime)
     service = AnalysisService(
         runtime_backend,
         manifest,
         metrics,
         settings.queue_timeout_seconds,
+        runtime=runtime,
     )
 
     @asynccontextmanager
@@ -135,7 +137,7 @@ def create_app(
         return JSONResponse(status_code=code, content={"ready": runtime_backend.ready})
 
     @app.get("/v1/version", dependencies=[Depends(require_key)], tags=["release"])
-    async def version() -> dict[str, str]:
+    async def version() -> dict[str, str | int | bool]:
         return {
             "service_version": __version__,
             "release": manifest.release,
@@ -143,7 +145,10 @@ def create_app(
             "quantization": manifest.quantization,
             "schema_version": manifest.schema_version,
             "prompt_version": manifest.prompt_version,
-            "llama_cpp_revision": manifest.runtime.llama_cpp_revision,
+            "llama_cpp_revision": runtime.llama_cpp_revision,
+            "parallel_slots": runtime.parallel,
+            "context_size": runtime.context_size,
+            "constrained_decoding": runtime.constrained_decoding,
         }
 
     @app.post(

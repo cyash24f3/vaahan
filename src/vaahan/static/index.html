@@ -26,7 +26,7 @@
           This service runs the pinned Qwen model and validates its output.
         </p>
         <div class="chips">
-          <span>Qwen3.5-2B</span><span>QLoRA</span><span>GGUF</span><span>FastAPI</span>
+          <span>Qwen3.5-2B</span><span>QLoRA</span><span>GGUF</span><span>GBNF Constrained</span><span>4-Slot Batching</span><span>FastAPI</span>
         </div>
       </section>
 
@@ -62,17 +62,17 @@
 
       <section class="evidence" id="evidence">
         <div>
-          <div class="section-label">HELD-OUT TEST SPLIT</div>
+          <div class="section-label">HELD-OUT &amp; MESSY HINGLISH EVALUATION</div>
           <h2>Release evidence</h2>
         </div>
         <div class="evidence-grid">
-          <article><strong>6,000</strong><span>synthetic records with group-aware 80/10/10 splits</span></article>
-          <article><strong>96.33%</strong><span>schema-valid MLX outputs on 600 held-out examples</span></article>
-          <article><strong>94.33%</strong><span>intent accuracy for the selected adapter</span></article>
-          <article><strong>8.99/10</strong><span>mean fields correct per held-out message</span></article>
+          <article><strong>100.0%</strong><span>schema-valid GBNF outputs across all 800 eval messages (0 HTTP 502s, down from 109)</span></article>
+          <article><strong>82.0%</strong><span>intent accuracy on 150 messy Hinglish tickets (up from 47.3% unconstrained)</span></article>
+          <article><strong>91.7%</strong><span>unseen product extraction (11/12) on unfamiliar phrasing (0/12 for catalog classifiers)</span></article>
+          <article><strong>1.86×</strong><span>serving throughput with 4-slot continuous batching (0.69 req/s at c=8, -46% p50 latency)</span></article>
         </div>
         <p class="limitation">
-          Known limitation: the dataset is synthetic and language-mix classification is the weakest field.
+          Known limitation: training and current evaluation sets are synthetic (provisional labels pending independent human review), and greedy GBNF decoding can lock into a suboptimal enum prefix on ambiguous wording.
           Use fictional support messages only.
         </p>
       </section>

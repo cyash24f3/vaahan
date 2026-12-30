@@ -44,7 +44,8 @@ function render(payload) {
     return line;
   }));
   const info = payload.metadata;
-  metadata.textContent = `${info.release} · ${info.quantization} · ${info.latency_ms} ms · ${info.request_id}`;
+  const decoding = info.constrained_decoding ? "GBNF constrained" : "unconstrained";
+  metadata.textContent = `${info.release} · ${info.quantization} · ${decoding} · ${info.latency_ms} ms · ${info.request_id}`;
 }
 
 analyze.addEventListener("click", async () => {

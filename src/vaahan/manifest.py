@@ -27,11 +27,12 @@ class RuntimeConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     llama_cpp_revision: str
-    context_size: int = Field(ge=256, le=4096)
+    context_size: int = Field(ge=256, le=16384)
     max_output_tokens: int = Field(ge=32, le=512)
     threads: int = Field(ge=1, le=64)
-    parallel: int = Field(ge=1, le=4)
+    parallel: int = Field(ge=1, le=16)
     request_timeout_seconds: float = Field(gt=0, le=300)
+    constrained_decoding: bool = True
 
 
 class ReleaseManifest(BaseModel):
