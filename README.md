@@ -17,6 +17,8 @@ Serve a Qwen3.5-2B adapter through FastAPI and llama.cpp. The service checks the
 
 The [browser demo](https://bolidesk.onrender.com/) uses a smaller classifier for new messages and recorded Qwen outputs for comparison.
 
+![BoliDesk message desk](docs/desk.png)
+
 ## Run locally
 
 Install Python 3.12 and a Qwen3.5-compatible `llama-server`. Set `VAHAAN_LLAMA_BINARY` if it is outside your PATH.
