@@ -13,7 +13,7 @@ license: mit
 
 Serve the fine-tuned **Qwen3.5-2B Q8_0 + LoRA F16** Hinglish support extraction adapter through FastAPI and `llama.cpp` with **hierarchical GBNF constrained decoding**, **4-slot continuous batching**, SHA-256 artifact verification, and Prometheus `/metrics`.
 
-[Training & benchmarks (`setu`)](https://github.com/cyash24f3/setu) · [Live browser desk](https://bolidesk.onrender.com/) · [Release manifest](release/manifest.yaml) · [Model files](https://huggingface.co/cyash1204/setu-qwen35-2b-lora)
+[Training & benchmarks (`setu`)](https://github.com/cyash24f3/setu) · [Live browser desk](https://cyash24f3.github.io/setu/) · [Release manifest](release/manifest.yaml) · [Model files](https://huggingface.co/cyash1204/setu-qwen35-2b-lora)
 
 ![BoliDesk inference service UI](docs/vaahan-ui.png)
 
