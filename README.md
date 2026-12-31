@@ -19,7 +19,7 @@ Serve the fine-tuned **Qwen3.5-2B Q8_0 + LoRA F16** Hinglish support extraction 
 
 ## Constrained decoding (GBNF grammar)
 
-Without grammar constraints, Qwen3.5-2B rejects **109 of 800** evaluation messages (25/600 held-out test, 20/50 unfamiliar phrasing, 64/150 messy Hinglish) by emitting near-miss enum strings such as `"payment_method":"none"` or `"issue_type":"product_warranty"`, causing HTTP 502 responses.
+Without grammar constraints, Qwen3.5-2B rejects **109 of 800** messages on MLX (25/600 held-out test, 20/50 unfamiliar phrasing, 64/150 messy Hinglish) and **22/50** (unfamiliar phrasing) + **66/150** (messy Hinglish) on the Q8_0 GGUF runtime (`113/800` combined in the table below) by emitting near-miss enum strings such as `"payment_method":"none"` or `"issue_type":"product_warranty"`, causing HTTP 502 responses.
 
 [`src/vaahan/grammar.py`](src/vaahan/grammar.py) compiles a hierarchical GBNF grammar directly from `SetuOutput` that enforces:
 
@@ -29,11 +29,11 @@ Without grammar constraints, Qwen3.5-2B rejects **109 of 800** evaluation messag
 - Null commerce entities (`order_id`, `product_name`, `payment_method`) on `spam` and `out_of_domain` messages
 - Bounded string length (`1..80` chars) on extracted entity spans
 
-| Evaluation split | Unconstrained valid | **GBNF valid** | Unconstrained intent | **GBNF intent** | **Unseen product hits** |
+| Evaluation split | Unconstrained valid | **GBNF valid** | Unconstrained intent | **GBNF intent** | **Product hits** |
 |---|---:|---:|---:|---:|---:|
-| Held-out test (`n=600`) | 95.8% (25 × 502) | **100.0% (0 × 502)** | 93.8% | **95.8%** | 113 / 113 |
-| Unfamiliar phrasing (`n=50`) | 56.0% (22 × 502) | **100.0% (0 × 502)** | 48.0% | **80.0%** | **11 / 12 (91.7%)** |
-| Messy Hinglish (`n=150`) | 56.0% (66 × 502) | **100.0% (0 × 502)** | 46.0% | **82.0%** | **22 / 25 (88.0%)** |
+| Held-out test (`n=600`) | 95.8% (25 × 502) | **100.0% (0 × 502)** | 93.8% | **95.8%** | 113 / 113 (catalog) |
+| Unfamiliar phrasing (`n=50`) | 56.0% (22 × 502) | **100.0% (0 × 502)** | 48.0% | **80.0%** | **11 / 12 (91.7%, unseen)** |
+| Messy Hinglish (`n=150`) | 56.0% (66 × 502) | **100.0% (0 × 502)** | 46.0% | **82.0%** | **22 / 25 (88.0%, unseen)** |
 
 Unconstrained figures for the 600-message test split come from the MLX rerun of the same adapter. The other two splits use the same Q8_0 GGUF without the grammar. Disable constrained decoding for ablation via `VAHAAN_CONSTRAINED_DECODING=false`.
 
